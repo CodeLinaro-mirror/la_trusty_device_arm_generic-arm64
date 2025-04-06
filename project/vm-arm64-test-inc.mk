@@ -13,11 +13,17 @@
 # limitations under the License.
 #
 
-include project/vm-arm-virt-test-inc.mk
+include project/vm-arm-virt-inc.mk
 
 #
-# overwrite list of TAs
+# include list of test TAs for the Trusted HALs
 #
+TRUSTY_RUST_USER_TESTS := \
+	trusty/user/app/authmgr/authmgr-fe \
+	trusty/user/app/sample/hwcryptokey-test \
+	trusty/user/app/storage/test/storage-unittest-aidl \
+	trusty/user/app/storage/test/storage-unittest-aidl/ns \
+	trusty/user/app/authmgr/authmgr-be/lib \
 
 # the test-vm does not include any TAs by default
 # (except for the test TAs that are included by virt-test-inc.mk)
@@ -38,6 +44,7 @@ include project/vm-arm-virt-test-inc.mk
 # disabling apploader service and rebalancing loadable test as builtin tests
 TRUSTY_BUILTIN_USER_TASKS := \
 	trusty/user/base/app/apploader \
+	trusty/user/app/authmgr/authmgr-fe/app \
 
 ifeq (true,$(call TOBOOL,$(USER_COVERAGE_ENABLED)))
 TRUSTY_ALL_USER_TASKS += \
