@@ -26,11 +26,13 @@ class QemuDrive:
         index: int,
         dir_name: str,
         read_only: bool = True,
+        persistent: bool = False,
         ext: str = ".img",
     ):
         self.name = name
         self.index = index
         self.read_only = read_only
+        self.persistent = persistent
         self.ext = ext
         self.img_path = self.path(pathlib.Path(dir_name))
         if not os.path.exists(self.img_path):
@@ -52,8 +54,11 @@ class QemuDrive:
         if not os.path.exists(path):
             shutil.copy(self.img_path, path)
 
-    def delete_image_changes(self, instance_dir: os.PathLike):
+    def delete_image_changes(self, instance_dir: os.PathLike, full_wipe: bool):
         if self.read_only:
+            return
+
+        if self.persistent and not full_wipe:
             return
 
         try:
@@ -131,6 +136,17 @@ class QemuArm64Options(object):
             return self.config.initrd
         return self.config.android_image_dir + "/ramdisk.img"
 
+    def get_linux_args(self):
+        # The vport device names in linux change depending on how many virtio
+        # block devices we have. Pass a bootparamter to linux with a computed
+        # name so we can add drives without updating the android side at the
+        # same time.
+        # We only pass the base name here, not each vport, since the selinux
+        # rules still assign labels to the vport based on a hardcoded suffix.
+        vport_num = len(self.drives())
+
+        return self.LINUX_ARGS + f" androidboot.qemu.vport=vport{vport_num}"
+
     def initrd_dts(self):
         file_stats = os.stat(self.get_initrd_filename())
         start_addr = 0x48000000
@@ -188,6 +204,9 @@ class QemuArm64Options(object):
 
     def drives(self) -> list[QemuDrive]:
         return [
+            QemuDrive("trusty_userdata", 6, self.config.atf, read_only=False),
+            QemuDrive("trusty_persist", 5, self.config.atf, read_only=False, persistent=True),
+            QemuDrive("goldfish_reserved", 4, self.config.atf, read_only=False),
             QemuDrive("metadata", 3, self.config.atf, read_only=False),
             QemuDrive(
                 "userdata", 2, self.config.android_image_dir, read_only=False
@@ -202,9 +221,9 @@ class QemuArm64Options(object):
         for drive in self.drives():
             drive.ensure_image_exists(self.instance_dir)
 
-    def delete_drives_data(self):
+    def delete_drives_data(self, full_wipe: bool):
         for drive in self.drives():
-            drive.delete_image_changes(self.instance_dir)
+            drive.delete_image_changes(self.instance_dir, full_wipe)
 
     def android_drives_args(self):
         """Generates arguments for mapping all default drives"""
@@ -240,7 +259,7 @@ class QemuArm64Options(object):
             kernel,
             "-initrd",
             self.get_initrd_filename(),
-            "-append", self.LINUX_ARGS
+            "-append", self.get_linux_args()
         ]
 
     def android_trusty_user_data(self):
