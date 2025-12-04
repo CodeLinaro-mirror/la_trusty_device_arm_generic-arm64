@@ -46,3 +46,5 @@ TRUSTY_VM_INCLUDE_AUTHMGR := false
 
 # Protected VMs require using hvc as the ARM SMCCC conduit
 ARM_SMCCC_CONDUIT_IS_HVC := true
+
+VSOCK_WITH_VIRTIO_MSG_DRIVER ?= true
