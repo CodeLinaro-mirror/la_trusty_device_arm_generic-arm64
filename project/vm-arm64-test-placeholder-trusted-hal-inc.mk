@@ -28,13 +28,17 @@ STORAGE_AIDL_ENABLED ?= true
 
 # when placeholder trusted hals are included,
 # the AuthMgrFE shall not enable the remote accessor
-# feature for secure storage or hwcrypto
+# feature for secure storage, hwcrypto or device state
+AUTHMGRFE_ACCESSOR_DEVICESTATE ?= false
 AUTHMGRFE_ACCESSOR_STORAGE ?= false
 AUTHMGRFE_ACCESSOR_HWCRYPTO ?= false
+TRUSTY_VM_ENABLE_AUTHMGR_VIA_VSOCK ?= false
+TRUSTY_VM_ENABLE_TIPC_PORT_VIA_VSOCK ?= false
 
 include project/vm-arm64-test-inc.mk
 
 TRUSTY_BUILTIN_USER_TASKS += \
+	trusty/user/app/sample/devicestatehal/server/app \
 	trusty/user/app/authmgr/authmgr-be/app \
 	trusty/user/app/sample/hwaes \
 	trusty/user/app/sample/hwcrypto \
@@ -43,3 +47,11 @@ TRUSTY_BUILTIN_USER_TASKS += \
 	trusty/user/base/app/metrics \
 	trusty/user/base/app/system_state_server_static \
 
+# In the placeholder-trusted-hal configuration, the guest VM includes both
+# AuthMgrFE and AuthMgrBE TAs, which connect directly, and not via virtio over
+# FFA. In the case of a direct connection, AuthMgrBE receives a UUID as the
+# ClientIdentifier, instead of a FFA VM-ID which it would receive in the case
+# where the client connects via virtio over FFA. If it receives a UUID when this
+# flag is enabled, the  AuthMgrBE extracts the first 16 bits of the UUID as
+# a mock transport id (a.k.a VM-ID).
+AUTHMGR_MOCK_TRANSPORT_ID := true
