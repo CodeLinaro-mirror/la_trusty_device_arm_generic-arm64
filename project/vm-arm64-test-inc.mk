@@ -21,6 +21,8 @@ TRUSTY_VM_ENABLE_AUTHMGR_VIA_VSOCK ?= true
 # Enable Connecting to a remote(TZ) Tipc Port via a vsock port
 # (for raw vsock testing)
 TRUSTY_VM_ENABLE_TIPC_PORT_VIA_VSOCK ?= true
+TRUSTY_IPC_TEST_OVER_VSOCK ?= true
+TRUSTY_IPC_TEST_LOCAL ?= false
 
 # Host to VM target ports
 # Enable Vintf TA for vts_treble_vintf_trusted_hal_test
@@ -40,7 +42,8 @@ AUTHMGRFE_LAZY_PHASE_1 ?= true
 
 # the AuthMgrFE shall enable the remote accessor
 # feature for secure storage, hwcrypto and device state
-AUTHMGRFE_ACCESSOR_DEVICESTATE ?= true
+# TODO: b/453056208 - IDeviceState is not stabilized yet
+AUTHMGRFE_ACCESSOR_DEVICESTATE ?= false
 AUTHMGRFE_ACCESSOR_STORAGE ?= true
 AUTHMGRFE_ACCESSOR_HWCRYPTO ?= true
 
