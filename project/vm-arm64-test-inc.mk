@@ -53,11 +53,15 @@ AUTHMGRFE_ACCESSOR_HWCRYPTO ?= true
 # include list of test TAs for the Trusted HALs
 #
 
+MODULES += \
+	trusty/kernel/app/smptest \
+	external/trusty/lk/app/timertest \
+
 # vsock low-level ipc tests
 TRUSTY_USER_TESTS := \
 	trusty/user/base/lib/tipc/test/main \
 	trusty/user/base/lib/tipc/test/srv \
-
+	trusty/user/app/sample/timer \
 
 TRUSTY_RUST_USER_TESTS := \
 	trusty/user/app/authmgr/authmgr-fe \
