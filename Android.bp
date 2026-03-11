@@ -10,3 +10,8 @@ genrule {
     srcs: ["project/avf/test_ref_dt.dts"],
     out: ["test_ref_dt.dtb"],
 }
+
+filegroup {
+    name: "test_memshare_vm_token",
+    srcs: ["project/avf/memshare_vm_token"],
+}

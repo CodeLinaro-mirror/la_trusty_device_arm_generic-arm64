@@ -1,0 +1,17 @@
+/{
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/*Reserve a single page for the el2 vendor module.*/
+		memshare_vm_token: memshare_vm_token@7ffff000 {
+			compatible = "pkvm,protected-region", "pkvmvendor,auth-token";
+			reg = <0x0 0x7ffff000 0x0 0x00001000>;
+			no-map;
+			/*The offset for where to find this token. Theoretically we can support multiple
+			tokens in our 1 reserved page. */
+			token-offset = <0x0>;
+		};
+	};
+};

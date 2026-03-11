@@ -161,6 +161,13 @@ class QemuArm64Options(object):
     }};
         """
 
+    def pvm_reserved_regions_for_auth(self):
+        auth_dts = os.path.join(
+            self.config.script_dir, "pvm_reserved_regions_for_auth.dts"
+        )
+        with open(auth_dts, "r", encoding="utf-8") as auth_dts_file:
+            return auth_dts_file.read()
+
     def test_ref_dts(self):
         ref_dts = os.path.join(self.config.script_dir, "test_ref_dt.dts")
 
@@ -201,6 +208,7 @@ class QemuArm64Options(object):
         dts += self.initrd_dts()
         if self.config.boot_android is not None:
             dts += self.test_ref_dts()
+            dts += self.pvm_reserved_regions_for_auth()
 
         # Subprocess closes dtb, so we can't allow it to autodelete
         dtb = dtb_tmp_file

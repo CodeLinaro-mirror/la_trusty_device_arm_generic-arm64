@@ -173,6 +173,8 @@ QEMU_LLDBINIT := $(BUILDDIR)/lldbinit
 PY3_CMD := $(BUILDDIR)/py3-cmd
 RUN_PY := $(BUILDDIR)/run.py
 TEST_REF_DT := $(BUILDDIR)/test_ref_dt.dts
+PVM_RESERVED_REGIONS_FOR_AUTH_DT := $(BUILDDIR)/pvm_reserved_regions_for_auth.dts
+MEMSHARE_VM_TOKEN := $(BUILDDIR)/memshare_vm_token
 
 # ATF built binaries
 ATF_BIN := $(ATF_OUT_DIR)/bl31.bin
@@ -301,6 +303,8 @@ QEMU_SCRIPTS := \
 	$(QEMU_LLDBINIT) \
 	$(RUN_PY) \
 	$(TEST_REF_DT) \
+	$(PVM_RESERVED_REGIONS_FOR_AUTH_DT) \
+	$(MEMSHARE_VM_TOKEN) \
 
 $(QEMU_SCRIPTS): .PHONY
 EXTRA_BUILDDEPS += $(QEMU_SCRIPTS)
@@ -351,6 +355,14 @@ $(RUN_PY): $(PROJECT_QEMU_INC_LOCAL_DIR)/qemu/run.py
 
 # It serves as a wrapper around qemu.py which defaults the config.
 $(TEST_REF_DT): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/test_ref_dt.dts
+	@echo copying $@
+	@cp $< $@
+
+$(PVM_RESERVED_REGIONS_FOR_AUTH_DT): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/pvm_reserved_regions_for_auth.dts
+	@echo copying $@
+	@cp $< $@
+
+$(MEMSHARE_VM_TOKEN): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/memshare_vm_token
 	@echo copying $@
 	@cp $< $@
 
