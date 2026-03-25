@@ -15,6 +15,7 @@
 
 # debug build
 DEBUG ?= 2
+LOG_LEVEL_USER_RUST ?= 4
 UBSAN_ENABLED ?= true
 RELEASE_BUILD ?= false
 LOG_LEVEL_KERNEL_RUST ?= 2
