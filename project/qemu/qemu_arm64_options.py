@@ -100,6 +100,7 @@ class QemuArm64Options(object):
         "androidboot.hypervisor.vm.supported=1 "
         "androidboot.hypervisor.protected_vm.supported=1 "
         "trusty-log.log_ratelimit_interval=0 trusty-log.log_to_dmesg=always "
+        "kvm-arm.protected_modules=pkvm-dma-buf-heap "
         "printk.devkmsg=on")
 
     def __init__(self, config, instance_dir):
