@@ -5,13 +5,18 @@
 		ranges;
 
 		/*Reserve a single page for the el2 vendor module.*/
-		memshare_vm_token: memshare_vm_token@7ffff000 {
+		secure_buffer_tokens: secure_buffer_tokens@7ffff000 {
 			compatible = "pkvm,protected-region", "pkvmvendor,auth-token";
 			reg = <0x0 0x7ffff000 0x0 0x00001000>;
 			no-map;
-			/*The offset for where to find this token. Theoretically we can support multiple
-			tokens in our 1 reserved page. */
-			token-offset = <0x0>;
+			/* Tuple pairs of <token-offset protection-id> to support multiple configurations
+			for this reserved page. Offset is in bytes.
+
+			We currently only configure 1 VM (offset 0) with a protection id of 99. This is a
+			totally random number made up for our qemu device and carries no meaning. Real
+			devices will choose their own IDs and associate those to configuration at EL2.
+			*/
+		        tokens = /*memshare_vm*/ <0x0 99>;
 		};
 	};
 };
