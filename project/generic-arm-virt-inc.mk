@@ -40,6 +40,9 @@ MMIO_GUARD_ENABLED ?= true
 TRUSTY_VM_GUEST := true
 GLOBAL_DEFINES += TRUSTY_VM_GUEST=1
 
+# Enable embedded test DTBs (disabled in pVMs to save memory).
+TRUSTY_ENABLE_EMBEDDED_DTB := false
+
 
 # Do not need to expose IAuthMgrAuthorization in VM
 # until authenticated ports can be implemented for Host to VM
