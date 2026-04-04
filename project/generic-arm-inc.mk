@@ -215,15 +215,13 @@ TRUSTY_BUILTIN_USER_TASKS := \
 	trusty/user/app/sample/secure_fb_mock_impl \
 	trusty/user/app/storage \
 	trusty/user/base/app/apploader \
+	trusty/user/base/app/device_tree \
 	trusty/user/base/app/metrics \
 	trusty/user/base/app/system_state_server_static \
 
-ifeq (true,$(call TOBOOL,$(TRUSTY_ENABLE_EMBEDDED_DTB)))
 MODULES += \
 	trusty/user/base/app/device_tree/tests/dtb \
 	trusty/user/base/app/device_tree/tests/dtb/base \
-
-endif
 
 ifeq (true,$(call TOBOOL,$(USER_COVERAGE_ENABLED)))
 TRUSTY_ALL_USER_TASKS += \

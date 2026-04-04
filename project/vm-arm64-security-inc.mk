@@ -47,6 +47,7 @@ AUTHMGRFE_ACCESSOR_HWCRYPTO ?= true
 TRUSTY_BUILTIN_USER_TASKS := \
 	trusty/user/app/authmgr/authmgr-fe/app \
 	trusty/user/app/keymint/security_vm_app \
+	trusty/user/base/app/device_tree \
 
 ifeq (true,$(call TOBOOL,$(TRUSTY_VM_INCLUDE_GATEKEEPER_WITH_THAL)))
 TRUSTY_VM_INCLUDE_GATEKEEPER := false

@@ -32,6 +32,7 @@ MODULES += \
 TRUSTY_BUILTIN_USER_TASKS := \
 	trusty/user/app/sample/cmd_processor_test/c_app \
 	trusty/user/app/authmgr/authmgr-fe/app \
+	trusty/user/base/app/device_tree \
 
 ifeq (true,$(call TOBOOL,$(USER_COVERAGE_ENABLED)))
 TRUSTY_ALL_USER_TASKS += \
