@@ -49,7 +49,7 @@ else
 # Use linux kernel prebuilts
 
 $(info Using linux kernel prebuilts)
-LINUX_PREBUILTS_VERSION := 6.12
+LINUX_PREBUILTS_VERSION := 6.18
 LINUX_PREBUILTS_IMAGE := \
 	kernel/prebuilts/${LINUX_PREBUILTS_VERSION}/${LINUX_ARCH}/kernel-${LINUX_PREBUILTS_VERSION}
 LINUX_PREBUILTS_MODULES_DIRS := \
