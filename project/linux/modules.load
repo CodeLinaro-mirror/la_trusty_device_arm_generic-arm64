@@ -17,4 +17,3 @@ trusty-test.ko
 trusty-virtio.ko
 virtio_pci_modern_dev.ko
 virtio_pci_legacy_dev.ko
-pkvm-dma-buf-heap.ko
