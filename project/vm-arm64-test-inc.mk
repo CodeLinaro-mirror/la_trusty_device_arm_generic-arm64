@@ -67,8 +67,7 @@ TRUSTY_RUST_USER_TESTS := \
 	trusty/user/app/authmgr/authmgr-fe \
 	trusty/user/app/sample/devicestate-test \
 	trusty/user/app/sample/hwcryptokey-test \
-	trusty/user/app/storage/test/storage-unittest-aidl \
-	trusty/user/app/storage/test/storage-unittest-aidl/ns \
+	trusty/user/app/storage/test/storage-unittest-aidl/vts \
 	trusty/user/app/authmgr/authmgr-be/lib \
 
 
