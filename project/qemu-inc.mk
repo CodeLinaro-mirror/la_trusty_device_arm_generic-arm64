@@ -262,6 +262,8 @@ else
 # Use unpacked prebuilt out dir if build artifacts are not specified and
 # ANDROID_BUILD_TOP was not set
 $(info Using android prebuilts)
+# TODO: Fix replace_ramdisk_modules.py to unconditionally preserve ramdisk_node_list if one exists
+ANDROID_RAMDISK_NODELIST_FILE := ramdisk_node_list
 ANDROID_OUT_SRC_DIR := trusty/prebuilts/aosp/android
 endif
 ANDROID_OUT_SRC_FILES := $(addprefix $(ANDROID_OUT_SRC_DIR)/,$(ANDROID_OUT_FILES))
