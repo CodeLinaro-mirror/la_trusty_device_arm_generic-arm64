@@ -5,7 +5,7 @@
         android {
             compatible = "android,firmware";
             host.vbmeta.device_state = "unlocked";
-            host.vbmeta.digest = "0000000000000000000000000000000000000000000000000000000000000000";
+            host.vbmeta.digest = "7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6";
             host.vbmeta.public_key_digest = "0000000000000000000000000000000000000000000000000000000000000000";
             host.verifiedbootstate = "orange";
         };
