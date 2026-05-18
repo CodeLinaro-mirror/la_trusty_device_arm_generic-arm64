@@ -55,5 +55,8 @@ VSOCK_WITH_VIRTIO_MSG_DRIVER ?= true
 
 VSOCK_WITH_VIRTIO_PCI_DRIVER ?= true
 
+# TODO(b/514426870): enable Rust CFI for guest VMs
+USER_CFI_ENABLED := no_rust
+
 # Add the module that uses PSCI to boot the secondary CPUs
 MODULES += trusty/kernel/lib/psci_boot
