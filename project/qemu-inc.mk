@@ -174,7 +174,7 @@ PY3_CMD := $(BUILDDIR)/py3-cmd
 RUN_PY := $(BUILDDIR)/run.py
 TEST_REF_DT := $(BUILDDIR)/test_ref_dt.dts
 PVM_RESERVED_REGIONS_FOR_AUTH_DT := $(BUILDDIR)/pvm_reserved_regions_for_auth.dts
-MEMSHARE_VM_TOKEN := $(BUILDDIR)/memshare_vm_token
+MEMSHARE_VM_TOKEN := $(BUILDDIR)/memshare_vms_tokens.bin
 
 # ATF built binaries
 ATF_BIN := $(ATF_OUT_DIR)/bl31.bin
@@ -367,9 +367,15 @@ $(PVM_RESERVED_REGIONS_FOR_AUTH_DT): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/pvm_reser
 	@echo copying $@
 	@cp $< $@
 
-$(MEMSHARE_VM_TOKEN): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/memshare_vm_token
+ifneq ($(ANDROID_BUILD_TOP),)
+$(MEMSHARE_VM_TOKEN): $(ANDROID_OUT_SRC_DIR)/out/host/linux-x86/etc/avf/memshare_vms_tokens.bin
 	@echo copying $@
 	@cp $< $@
+else
+$(MEMSHARE_VM_TOKEN): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/memshare_vms_tokens.bin
+	@echo copying $@
+	@cp $< $@
+endif
 
 # Copy prebuilt hermetic Python 3 command into the build directory so that the
 # build does not rely on the host having Python 3 installed. Hermetic python 3
@@ -434,6 +440,7 @@ $(QEMU_CONFIG): LINUX_ARCH := $(LINUX_ARCH)
 $(QEMU_CONFIG): ANDROID_OUT_IMAGE_DIR := $(subst $(BUILDDIR)/,,$(ANDROID_OUT_IMAGE_DIR))
 $(QEMU_CONFIG): ANDROID_OUT_ADB_PATH := $(subst $(BUILDDIR)/,,$(ANDROID_OUT_ADB_PATH))
 $(QEMU_CONFIG): RPMB_DEV := $(subst $(BUILDDIR)/,,$(RPMB_DEV))
+$(QEMU_CONFIG): MEMSHARE_VM_TOKEN := $(subst $(BUILDDIR)/,,$(MEMSHARE_VM_TOKEN))
 $(QEMU_CONFIG): $(ATF_OUT_COPIED_FILES) $(ATF_SYMLINKS) $(ATF_GENERATED_FILES)
 	@echo generating $@
 	@echo '{ "linux": "$(LINUX_BUILD_DIR)",' > $@
@@ -445,7 +452,9 @@ $(QEMU_CONFIG): $(ATF_OUT_COPIED_FILES) $(ATF_SYMLINKS) $(ATF_GENERATED_FILES)
 	@echo '  "android_image_dir": "$(ANDROID_OUT_IMAGE_DIR)", ' >> $@
 	@echo '  "adb": "$(ANDROID_OUT_ADB_PATH)", ' >> $@
 	@echo '  "rpmbd": "$(RPMB_DEV)", ' >> $@
-	@echo '  "arch": "$(ARCH)" }' >> $@
+	@echo '  "arch": "$(ARCH)",' >> $@
+	@echo '  "memshare_tokens_file": "$(MEMSHARE_VM_TOKEN)",' >> $@
+	@echo '  "memshare_token_address": "0x7ffff000" }' >> $@
 
 EXTRA_BUILDDEPS += $(QEMU_CONFIG)
 

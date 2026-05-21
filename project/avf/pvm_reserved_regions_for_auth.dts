@@ -12,11 +12,13 @@
 			/* Tuple pairs of <token-offset protection-id> to support multiple configurations
 			for this reserved page. Offset is in bytes.
 
-			We currently only configure 1 VM (offset 0) with a protection id of 99. This is a
-			totally random number made up for our qemu device and carries no meaning. Real
-			devices will choose their own IDs and associate those to configuration at EL2.
+			We currently configure 2 VMs:
+			- memshare_vm (offset 0 bytes) with a protection id of 99.
+			- widevine_system_vm (offset 64 bytes) with a protection id of 98.
+			These are totally random numbers made up for our qemu device and carry no meaning.
+			Real devices will choose their own IDs and associate those to configuration at EL2.
 			*/
-		        tokens = /*memshare_vm*/ <0x0 99>;
+		        tokens = /*memshare_vm*/ <0x0 99>, /*widevine_system_vm*/ <0x40 98>;
 		};
 	};
 };

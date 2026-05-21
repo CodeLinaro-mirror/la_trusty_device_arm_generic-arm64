@@ -122,6 +122,8 @@ class Config(object):
         self.arch = config_dict.get("arch")
         self.extra_linux_args = config_dict.get("extra_linux_args", [])
         self.extra_qemu_flags = config_dict.get("extra_qemu_flags", [])
+        self.memshare_tokens_file = abspath("memshare_tokens_file")
+        self.memshare_token_address = config_dict.get("memshare_token_address")
 
     def check_config(self, interactive: bool, boot_tests=(),
                      android_tests=()):
@@ -895,6 +897,9 @@ class Runner(object):
 
         if self.config.boot_android:
             args += self.qemu_arch_options.android_drives_args()
+
+        # Append memshare options if configured
+        args += self.qemu_arch_options.memshare_options()
 
         # Append configured extra flags
         args += self.config.extra_qemu_flags

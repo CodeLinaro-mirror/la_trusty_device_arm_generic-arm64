@@ -288,3 +288,11 @@ class QemuArm64Options(object):
 
     def android_trusty_user_data(self):
         return os.path.join(self.config.android_image_dir, "data")
+
+    def memshare_options(self):
+        if self.config.memshare_tokens_file and self.config.memshare_token_address:
+            return [
+                "-device",
+                f"loader,file={self.config.memshare_tokens_file},addr={self.config.memshare_token_address}"
+            ]
+        return []
