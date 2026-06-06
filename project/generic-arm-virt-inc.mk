@@ -14,6 +14,7 @@
 #
 
 ARM64_BOOT_PROTOCOL := X0_DTB
+VSOCK_WITH_DEVICE_TREE ?= true
 
 # Derive RPMB key using HKDF
 WITH_HKDF_RPMB_KEY ?= true
@@ -28,8 +29,8 @@ WITH_TRUSTY_VIRTIO_IPC_DEV := false
 GENERIC_ARM64_DEBUG := UART
 
 GIC_VERSION := 3
-# TODO(b/383197438): Disable SMP until we have code to enable secondary CPUs
-SMP_MAX_CPUS := 1
+# One CPU per VM by default, each VM can override this if needed
+SMP_MAX_CPUS ?= 1
 GLOBAL_DEFINES += ARM_GIC_SELECTED_IRQ_GROUP=GRP1NS
 TIMER_ARM_GENERIC_SELECTED ?= CNTV
 
@@ -38,3 +39,24 @@ MMIO_GUARD_ENABLED ?= true
 
 TRUSTY_VM_GUEST := true
 GLOBAL_DEFINES += TRUSTY_VM_GUEST=1
+
+# Enable embedded test DTBs (disabled in pVMs to save memory).
+TRUSTY_ENABLE_EMBEDDED_DTB := false
+
+
+# Do not need to expose IAuthMgrAuthorization in VM
+# until authenticated ports can be implemented for Host to VM
+TRUSTY_VM_INCLUDE_AUTHMGR := false
+
+# Protected VMs require using hvc as the ARM SMCCC conduit
+ARM_SMCCC_CONDUIT_IS_HVC := true
+
+VSOCK_WITH_VIRTIO_MSG_DRIVER ?= true
+
+VSOCK_WITH_VIRTIO_PCI_DRIVER ?= true
+
+# TODO(b/514426870): enable Rust CFI for guest VMs
+USER_CFI_ENABLED := no_rust
+
+# Add the module that uses PSCI to boot the secondary CPUs
+MODULES += trusty/kernel/lib/psci_boot

@@ -24,6 +24,9 @@ APPLOADER_ALLOW_NS_CONNECT := true
 # Include Secretkeeper TA
 SECRETKEEPER_ENABLED := true
 
+# Storage TA build options defaults
+STORAGE_SUPPORT_STAGE_DURING_UDC ?= true
+
 # All qemu-generic-arm64* builds default to SPMC_EL=3
 # while the arm32 builds use the SPD because both
 # Hafnium and EL3 SPMC only support AArch64.
@@ -169,9 +172,9 @@ QEMU_LLDB_SUPPORT_PY := $(BUILDDIR)/lldb_support.py
 QEMU_LLDBINIT := $(BUILDDIR)/lldbinit
 PY3_CMD := $(BUILDDIR)/py3-cmd
 RUN_PY := $(BUILDDIR)/run.py
-
-$(ATF_OUT_DIR):
-	mkdir -p $@
+TEST_REF_DT := $(BUILDDIR)/test_ref_dt.dts
+PVM_RESERVED_REGIONS_FOR_AUTH_DT := $(BUILDDIR)/pvm_reserved_regions_for_auth.dts
+MEMSHARE_VM_TOKEN := $(BUILDDIR)/memshare_vms_tokens.bin
 
 # ATF built binaries
 ATF_BIN := $(ATF_OUT_DIR)/bl31.bin
@@ -185,14 +188,10 @@ ATF_SYMLINKS := \
 	$(ATF_OUT_DIR)/bl33.bin \
 	$(EXTRA_ATF_SYMLINKS) \
 
-$(ATF_OUT_DIR)/bl32.bin: BUILDDIR := $(BUILDDIR)
-$(ATF_OUT_DIR)/bl32.bin: ATF_OUT_DIR := $(ATF_OUT_DIR)
-$(ATF_OUT_DIR)/bl32.bin: $(BL32_BIN) $(ATF_OUT_DIR)
+$(ATF_OUT_DIR)/bl32.bin: $(BL32_BIN) $(ATF_OUT_DIR_DEP)
 	$(NOECHO)$(PATH_TOOLS_BINDIR)/ln -rsf $< $@
 
-$(ATF_OUT_DIR)/bl33.bin: BUILDDIR := $(BUILDDIR)
-$(ATF_OUT_DIR)/bl33.bin: ATF_OUT_DIR := $(ATF_OUT_DIR)
-$(ATF_OUT_DIR)/bl33.bin: $(TEST_RUNNER_BIN) $(ATF_OUT_DIR)
+$(ATF_OUT_DIR)/bl33.bin: $(TEST_RUNNER_BIN) $(ATF_OUT_DIR_DEP)
 	$(NOECHO)$(PATH_TOOLS_BINDIR)/ln -rsf $< $@
 
 ATF_GENERATED_FILES := \
@@ -202,10 +201,9 @@ ATF_GENERATED_FILES := \
 	$(ATF_OUT_DIR)/trusty_userdata.img \
 	$(ATF_OUT_DIR)/trusty_persist.img \
 
-$(ATF_OUT_DIR)/RPMB_DATA: ATF_OUT_DIR := $(ATF_OUT_DIR)
-$(ATF_OUT_DIR)/RPMB_DATA: $(RPMB_DEV)
+$(ATF_OUT_DIR)/RPMB_DATA: $(RPMB_DEV) $(ATF_OUT_DIR_DEP)
 	@echo Initialize rpmb device
-	$< --dev $(ATF_OUT_DIR)/RPMB_DATA --init --size 2048
+	$< --dev $@ --init --size 2048
 
 # Save the android src paths in order to rebuild the world if they change.
 ANDROID_OUT_BUILD_DIR_DEFINES := ANDROID_BUILD_ARTIFACTS=\"$(subst $(SPACE),_,$(ANDROID_BUILD_ARTIFACTS))\"
@@ -255,14 +253,23 @@ else ifneq (,$(ANDROID_BUILD_TOP))
 # We are building Trusty inside an Android environment,
 # which means we can use a fresh Android build instead of prebuilts
 ANDROID_OUT_SRC_DIR := $(ANDROID_BUILD_TOP)
+# If we are using a full android environment we will need to process the ramdisk
+# file to also include dev noders. The ramdisk_node_list file is copied to the
+# same ramdisk directory in this case.
+ANDROID_RAMDISK_NODELIST_FILE := ramdisk_node_list
 $(info Using android ANDROID_BUILD_TOP at $(ANDROID_BUILD_TOP))
 else
 # Use unpacked prebuilt out dir if build artifacts are not specified and
 # ANDROID_BUILD_TOP was not set
 $(info Using android prebuilts)
+# TODO: Fix replace_ramdisk_modules.py to unconditionally preserve ramdisk_node_list if one exists
+ANDROID_RAMDISK_NODELIST_FILE := ramdisk_node_list
 ANDROID_OUT_SRC_DIR := trusty/prebuilts/aosp/android
 endif
 ANDROID_OUT_SRC_FILES := $(addprefix $(ANDROID_OUT_SRC_DIR)/,$(ANDROID_OUT_FILES))
+
+ANDROID_OPTIONAL_MODULES ?= \
+	pkvm-dma-buf-heap.ko \
 
 LINUX_ARCH ?= arm64
 ANDROID_HOST_BINDIR ?= $(ANDROID_OUT_SRC_DIR)/out/host/linux-x86/bin
@@ -272,22 +279,22 @@ endif # PACKAGE_TRUSTY_IMAGES_ONLY
 
 MKE2FS ?= $(ANDROID_OUT_SRC_DIR)/out/host/linux-x86/bin/mke2fs
 $(ATF_OUT_DIR)/metadata.img: MKE2FS := $(MKE2FS)
-$(ATF_OUT_DIR)/metadata.img: | $(ANDROID_OUT_SRC_DIR)
+$(ATF_OUT_DIR)/metadata.img: $(ATF_OUT_DIR_DEP) | $(ANDROID_OUT_SRC_DIR)
 	@echo Create metadata.img
 	MKE2FS_CONFIG= $(MKE2FS) -t ext4 -F $@ -O has_journal,extent,huge_file,dir_nlink,extra_isize,uninit_bg 16m
 
 # This image is not used, but /dev/block/vde is configured in
 # device/generic/goldfish/sepolicy/vendor/file_contexts as system_block_device
 # in a way that we cannot override.
-$(ATF_OUT_DIR)/goldfish_reserved.img:
+$(ATF_OUT_DIR)/goldfish_reserved.img: $(ATF_OUT_DIR_DEP)
 	@echo Create goldfish_reserved.img
 	dd if=/dev/zero of=$@ bs=4k count=1
 
-$(ATF_OUT_DIR)/trusty_userdata.img:
+$(ATF_OUT_DIR)/trusty_userdata.img: $(ATF_OUT_DIR_DEP)
 	@echo Create trusty_userdata.img
 	dd if=/dev/zero of=$@ bs=1024k count=16
 
-$(ATF_OUT_DIR)/trusty_persist.img:
+$(ATF_OUT_DIR)/trusty_persist.img: $(ATF_OUT_DIR_DEP)
 	@echo Create trusty_persist.img
 	dd if=/dev/zero of=$@ bs=1024k count=16
 
@@ -300,6 +307,9 @@ QEMU_SCRIPTS := \
 	$(QEMU_LLDB_SUPPORT_PY) \
 	$(QEMU_LLDBINIT) \
 	$(RUN_PY) \
+	$(TEST_REF_DT) \
+	$(PVM_RESERVED_REGIONS_FOR_AUTH_DT) \
+	$(MEMSHARE_VM_TOKEN) \
 
 $(QEMU_SCRIPTS): .PHONY
 EXTRA_BUILDDEPS += $(QEMU_SCRIPTS)
@@ -347,6 +357,25 @@ $(QEMU_LLDBINIT): $(PROJECT_QEMU_INC_LOCAL_DIR)/qemu/lldbinit
 $(RUN_PY): $(PROJECT_QEMU_INC_LOCAL_DIR)/qemu/run.py
 	@echo copying $@
 	@cp $< $@
+
+# It serves as a wrapper around qemu.py which defaults the config.
+$(TEST_REF_DT): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/test_ref_dt.dts
+	@echo copying $@
+	@cp $< $@
+
+$(PVM_RESERVED_REGIONS_FOR_AUTH_DT): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/pvm_reserved_regions_for_auth.dts
+	@echo copying $@
+	@cp $< $@
+
+ifneq ($(ANDROID_BUILD_TOP),)
+$(MEMSHARE_VM_TOKEN): $(ANDROID_OUT_SRC_DIR)/out/host/linux-x86/etc/avf/memshare_vms_tokens.bin
+	@echo copying $@
+	@cp $< $@
+else
+$(MEMSHARE_VM_TOKEN): $(PROJECT_QEMU_INC_LOCAL_DIR)/avf/memshare_vms_tokens.bin
+	@echo copying $@
+	@cp $< $@
+endif
 
 # Copy prebuilt hermetic Python 3 command into the build directory so that the
 # build does not rely on the host having Python 3 installed. Hermetic python 3
@@ -411,6 +440,7 @@ $(QEMU_CONFIG): LINUX_ARCH := $(LINUX_ARCH)
 $(QEMU_CONFIG): ANDROID_OUT_IMAGE_DIR := $(subst $(BUILDDIR)/,,$(ANDROID_OUT_IMAGE_DIR))
 $(QEMU_CONFIG): ANDROID_OUT_ADB_PATH := $(subst $(BUILDDIR)/,,$(ANDROID_OUT_ADB_PATH))
 $(QEMU_CONFIG): RPMB_DEV := $(subst $(BUILDDIR)/,,$(RPMB_DEV))
+$(QEMU_CONFIG): MEMSHARE_VM_TOKEN := $(subst $(BUILDDIR)/,,$(MEMSHARE_VM_TOKEN))
 $(QEMU_CONFIG): $(ATF_OUT_COPIED_FILES) $(ATF_SYMLINKS) $(ATF_GENERATED_FILES)
 	@echo generating $@
 	@echo '{ "linux": "$(LINUX_BUILD_DIR)",' > $@
@@ -422,7 +452,9 @@ $(QEMU_CONFIG): $(ATF_OUT_COPIED_FILES) $(ATF_SYMLINKS) $(ATF_GENERATED_FILES)
 	@echo '  "android_image_dir": "$(ANDROID_OUT_IMAGE_DIR)", ' >> $@
 	@echo '  "adb": "$(ANDROID_OUT_ADB_PATH)", ' >> $@
 	@echo '  "rpmbd": "$(RPMB_DEV)", ' >> $@
-	@echo '  "arch": "$(ARCH)" }' >> $@
+	@echo '  "arch": "$(ARCH)",' >> $@
+	@echo '  "memshare_tokens_file": "$(MEMSHARE_VM_TOKEN)",' >> $@
+	@echo '  "memshare_token_address": "0x7ffff000" }' >> $@
 
 EXTRA_BUILDDEPS += $(QEMU_CONFIG)
 

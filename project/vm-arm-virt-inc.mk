@@ -24,7 +24,9 @@ WITH_FAKE_HWRNG ?= false
 WITH_FAKE_HWKEY ?= false
 WITH_FAKE_KEYBOX ?= false
 
-USE_SYSTEM_BINDER := true
+# By default, Trusty VMs will use system binder.
+# This can be overridden for vendor VMs.
+USE_SYSTEM_BINDER ?= true
 
 # This keeps trusty is VMs in sync with the latest
 # Android Profile for DICE. This is required since
@@ -40,7 +42,7 @@ DICE_PROFILE_FOR_OPEN_DICE := android
 # is only relevant for protected VMs, but fails
 # gracefully if the handover is not present in the
 # device tree, so we set it for all VM projects.
-MAP_RESERVED_MEM_FROM_DT ?= true
+MAP_DT_DATA_TO_USERSPACE ?= true
 
 include project/generic-arm-virt-inc.mk
 include project/generic-arm-tz-inc.mk

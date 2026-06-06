@@ -15,6 +15,10 @@
 
 LOCAL_DIR := $(GET_LOCAL_DIR)
 
+# Set the API level to 202604 by default. authmgr-be tests need the api level
+# to be set to 202604 or higher.
+TRUSTY_API_LEVEL ?= 202604
+
 DEBUG ?= 2
 SMP_MAX_CPUS ?= 8
 SMP_CPU_CLUSTER_SHIFT ?= 2
@@ -154,7 +158,13 @@ MODULES += \
 	trusty/kernel/lib/trusty \
 	trusty/kernel/lib/metrics \
 	trusty/kernel/services/apploader \
+	trusty/kernel/services/hwrng \
+
+ifeq (false,$(call TOBOOL,$(TRUSTY_VM_GUEST)))
+MODULES += \
 	trusty/kernel/services/smc \
+
+endif
 
 # Add lib/sm by default but allow building without it
 LIB_SM_ENABLED ?= true
@@ -199,18 +209,21 @@ TRUSTY_BUILTIN_USER_TASKS := \
 	trusty/user/app/sample/hwbcc \
 	trusty/user/app/sample/hwcrypto \
 	trusty/user/app/sample/hwcryptohal/server/app \
+	trusty/user/app/sample/devicestatehal/server/app \
 	trusty/user/app/sample/hwwsk \
 	trusty/user/app/sample/rust-hello-world-trusted-hal/app \
 	trusty/user/app/sample/secure_fb_mock_impl \
 	trusty/user/app/storage \
 	trusty/user/base/app/apploader \
-	trusty/user/base/app/device_tree \
 	trusty/user/base/app/metrics \
 	trusty/user/base/app/system_state_server_static \
 
+ifeq (true,$(call TOBOOL,$(TRUSTY_ENABLE_EMBEDDED_DTB)))
 MODULES += \
 	trusty/user/base/app/device_tree/tests/dtb \
 	trusty/user/base/app/device_tree/tests/dtb/base \
+
+endif
 
 ifeq (true,$(call TOBOOL,$(USER_COVERAGE_ENABLED)))
 TRUSTY_ALL_USER_TASKS += \
@@ -231,6 +244,8 @@ WITH_FAKE_KEYBOX ?= true
 
 # This project requires trusty IPC
 WITH_TRUSTY_IPC := true
+
+TRUSTY_VM_INCLUDE_AUTHMGR ?= true
 
 SYMTAB_ENABLED ?= true
 

@@ -21,8 +21,17 @@ KERNEL_BTI_ENABLED ?= true
 # D-cache lines are 64 bytes on QEMU arm64
 GLOBAL_DEFINES += CACHE_LINE=64
 
-# Disable TDP for one qemu build
-STORAGE_HAS_FS_TDP := false
+# Enable STORAGE_EXTERNAL_SUPER_BLOCK_MAC (without TP) for one qemu build
+SECURE_STORAGE_USE_TDP := true
+STORAGE_EXTERNAL_SUPER_BLOCK_MAC := trusty/user/app/storage/rpmb_super_block_mac
+STORAGE_HAS_RPMB := false
+STORAGE_USE_EARLY_TDP := true
+
+# Set the API level to the oldest value, 202504, for one qemu build
+TRUSTY_API_LEVEL := 202504
+
+# Disable STORAGE_SUPPORT_STAGE_DURING_UDC for one qemu build
+STORAGE_SUPPORT_STAGE_DURING_UDC := false
 
 include project/debugging-inc.mk
 include project/qemu-inc.mk

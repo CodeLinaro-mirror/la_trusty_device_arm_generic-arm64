@@ -87,7 +87,7 @@ class QemuArm64Options(object):
         "-nographic", "-no-reboot",
         "-cpu", "max,sve=off,pauth=off",
         "-smp", "4",
-        "-m", "1024",
+        "-m", "2048",
         "-d", "unimp",
         "-semihosting-config", "enable=on,target=native",
         "-machine", "acpi=off",
@@ -99,7 +99,10 @@ class QemuArm64Options(object):
         "androidboot.hypervisor.version=1.0.0 "
         "androidboot.hypervisor.vm.supported=1 "
         "androidboot.hypervisor.protected_vm.supported=1 "
-        "trusty-log.log_ratelimit_interval=0 trusty-log.log_to_dmesg=always")
+        "trusty-log.log_ratelimit_interval=0 trusty-log.log_to_dmesg=always "
+        "kvm-arm.protected_modules=pkvm-dma-buf-heap "
+        "kvm-arm.host_s2=carveout "
+        "printk.devkmsg=on")
 
     def __init__(self, config, instance_dir):
         self.args = []
@@ -160,6 +163,24 @@ class QemuArm64Options(object):
     }};
         """
 
+    def pvm_reserved_regions_for_auth(self):
+        auth_dts = os.path.join(
+            self.config.script_dir, "pvm_reserved_regions_for_auth.dts"
+        )
+        with open(auth_dts, "r", encoding="utf-8") as auth_dts_file:
+            return auth_dts_file.read()
+
+    def test_ref_dts(self):
+        ref_dts = os.path.join(self.config.script_dir, "test_ref_dt.dts")
+
+        with open(ref_dts, "r", encoding="utf-8") as ref_dts_file:
+            next(ref_dts_file)  # skip the /dts-v1/ tag
+            return (
+                ref_dts_file.read()
+                # strip this to get the right system props
+                .replace("host.", "")
+            )
+
     def gen_dtb(self, args, dtb_tmp_file):
         """Computes a trusty device tree, returning a file for it"""
         dtc = _find_dtc()
@@ -187,6 +208,9 @@ class QemuArm64Options(object):
                         f"dtb_to_dts failed with {dtb_to_dts.returncode}")
 
         dts += self.initrd_dts()
+        if self.config.boot_android is not None:
+            dts += self.test_ref_dts()
+            dts += self.pvm_reserved_regions_for_auth()
 
         # Subprocess closes dtb, so we can't allow it to autodelete
         dtb = dtb_tmp_file
@@ -264,3 +288,11 @@ class QemuArm64Options(object):
 
     def android_trusty_user_data(self):
         return os.path.join(self.config.android_image_dir, "data")
+
+    def memshare_options(self):
+        if self.config.memshare_tokens_file and self.config.memshare_token_address:
+            return [
+                "-device",
+                f"loader,file={self.config.memshare_tokens_file},addr={self.config.memshare_token_address}"
+            ]
+        return []

@@ -1,0 +1,24 @@
+/{
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/*Reserve a single page for the el2 vendor module.*/
+		secure_buffer_tokens: secure_buffer_tokens@7ffff000 {
+			compatible = "pkvm,protected-region", "pkvmvendor,auth-token";
+			reg = <0x0 0x7ffff000 0x0 0x00001000>;
+			no-map;
+			/* Tuple pairs of <token-offset protection-id> to support multiple configurations
+			for this reserved page. Offset is in bytes.
+
+			We currently configure 2 VMs:
+			- memshare_vm (offset 0 bytes) with a protection id of 99.
+			- widevine_system_vm (offset 64 bytes) with a protection id of 98.
+			These are totally random numbers made up for our qemu device and carry no meaning.
+			Real devices will choose their own IDs and associate those to configuration at EL2.
+			*/
+		        tokens = /*memshare_vm*/ <0x0 99>, /*widevine_system_vm*/ <0x40 98>;
+		};
+	};
+};
