@@ -30,6 +30,9 @@ STORAGE_USE_EARLY_TDP := true
 # Set the API level to the oldest value, 202504, for one qemu build
 TRUSTY_API_LEVEL := 202504
 
+# Storage AIDL is not supported until API level 202604, so disable it
+STORAGE_AIDL_ENABLED := false
+
 # Disable STORAGE_SUPPORT_STAGE_DURING_UDC for one qemu build
 STORAGE_SUPPORT_STAGE_DURING_UDC := false
 
