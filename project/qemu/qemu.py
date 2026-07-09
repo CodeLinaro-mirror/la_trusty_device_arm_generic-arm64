@@ -29,24 +29,24 @@ logger = logging.getLogger(__name__)
 # ADB expects its first console on 5554, and control on 5555
 ADB_BASE_PORT = 5554
 
-_TRUSTY_PRODUCT_PATH = "target/product/trusty"
+_DEFAULT_ANDROID_PRODUCT = "trusty"
 _ANDROID_HOST_PATH = "host/linux-x86"
 
-def find_android_build_dir(android):
-    if os.path.exists(os.path.join(android, _TRUSTY_PRODUCT_PATH)):
-        return android
-    if os.path.exists(os.path.join(android, "out", _TRUSTY_PRODUCT_PATH)):
-        return os.path.join(android, "out")
+def find_android_build_dir(android_dir, android_product):
+    if os.path.exists(os.path.join(android_dir, "target/product/", android_product)):
+        return android_dir
+    if os.path.exists(os.path.join(android_dir, "out/target/product/", android_product)):
+        return os.path.join(android_dir, "out")
 
     print(f"{android} not an Android source or build directory")
     sys.exit(1)
 
 
-def find_android_image_dir(android):
-    return os.path.join(find_android_build_dir(android), _TRUSTY_PRODUCT_PATH)
+def find_android_image_dir(android_dir, android_product):
+    return os.path.join(find_android_build_dir(android_dir, android_product), "target/product/", android_product)
 
-def find_adb_path(android):
-    return os.path.join(find_android_build_dir(android), _ANDROID_HOST_PATH, "bin/adb")
+def find_adb_path(android_dir, android_product):
+    return os.path.join(find_android_build_dir(android_dir, android_product), _ANDROID_HOST_PATH, "bin/adb")
 
 
 class Config(object):
@@ -73,6 +73,7 @@ class Config(object):
         adb:              Path to adb host tool.
         extra_linux_args: Extra arguments to pass to Linux kernel.
         extra_qemu_flags: Extra flags to pass to QEMU.
+        android_product:  Name of the android product.
     Setting android or linux to a false value will result in a QEMU which starts
     without those components. Only one of android and android_image_dir may be provided
     in the config.
@@ -93,6 +94,7 @@ class Config(object):
             config_dict = json.load(config)
 
         self.script_dir = os.path.dirname(os.path.realpath(__file__))
+        self.android_product = config_dict.get("android_product", _DEFAULT_ANDROID_PRODUCT)
 
         def abspath(config_key, default_value=None):
             if config_value := config_dict.get(config_key, default_value):
@@ -106,8 +108,10 @@ class Config(object):
         if android_path := abspath("android"):
             logger.error("`android` config setting is deprecated. Please replace with "
                          "`android_image_dir` and `adb` config entries.")
-            android_out = find_android_build_dir(android_path)
-            self.android_image_dir = os.path.join(android_out, _TRUSTY_PRODUCT_PATH)
+            android_out = find_android_build_dir(android_path, self.android_product)
+            self.android_image_dir = os.path.join(
+                android_out, "target/product", self.android_product
+            )
             if self.adb is None:
                 self.adb = os.path.join(android_out, _ANDROID_HOST_PATH, "bin/adb")
         else:

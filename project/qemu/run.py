@@ -114,6 +114,7 @@ def build_argparser():
     argument_parser.add_argument("--shell-command", action="append")
     argument_parser.add_argument("--host-command", action="append")
     argument_parser.add_argument("--android")
+    argument_parser.add_argument("--android-product", type=str)
     argument_parser.add_argument("--linux")
     argument_parser.add_argument("--initrd")
     argument_parser.add_argument("--instance-dir", type=str,
@@ -136,8 +137,10 @@ def main():
 
     config = qemu.Config(args.config)
     if args.android:
-        config.android_image_dir = qemu.find_android_image_dir(args.android)
-        config.adb = qemu.find_adb_path(args.android)
+        if args.android_product:
+            config.android_product = args.android_product
+        config.android_image_dir = qemu.find_android_image_dir(args.android, config.android_product)
+        config.adb = qemu.find_adb_path(args.android, config.android_product)
         config.boot_android = True
     if args.linux:
         config.linux = args.linux
