@@ -896,6 +896,7 @@ class Runner(object):
 
         if self.config.linux:
             args += self.qemu_arch_options.linux_options()
+            args[-1] += f" androidboot.hardware=qemu_{self.config.android_product}"
             if len(self.config.extra_linux_args) > 0:
                 args[-1] += " " + " ".join(self.config.extra_linux_args)
 
