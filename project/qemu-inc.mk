@@ -222,16 +222,19 @@ ANDROID_OUT_SRC_FILES :=
 ANDROID_OUT_FILES :=
 else
 
+ANDROID_PRODUCT ?= trusty
+ANDROID_OUT_PRODUCT_DIR := out/target/product/$(ANDROID_PRODUCT)
+
 # List of files we need from Android
 ANDROID_OUT_FILES := \
 	out/host/linux-x86/bin/adb \
 	out/host/linux-x86/bin/mkbootfs \
 	out/host/linux-x86/bin/mke2fs \
-	out/target/product/trusty/ramdisk.img \
-	out/target/product/trusty/system.img \
-	out/target/product/trusty/vendor.img \
-	out/target/product/trusty/userdata.img \
-	out/target/product/trusty/data/nativetest64 \
+	$(ANDROID_OUT_PRODUCT_DIR)/ramdisk.img \
+	$(ANDROID_OUT_PRODUCT_DIR)/system.img \
+	$(ANDROID_OUT_PRODUCT_DIR)/vendor.img \
+	$(ANDROID_OUT_PRODUCT_DIR)/userdata.img \
+	$(ANDROID_OUT_PRODUCT_DIR)/data/nativetest64 \
 
 ifneq (,$(ANDROID_BUILD_ARTIFACTS))
 # Unpack and use build artifacts if requested (e.g. for a chained build).
@@ -273,7 +276,7 @@ ANDROID_OPTIONAL_MODULES ?= \
 
 LINUX_ARCH ?= arm64
 ANDROID_HOST_BINDIR ?= $(ANDROID_OUT_SRC_DIR)/out/host/linux-x86/bin
-ANDROID_RAMDISK ?= $(ANDROID_OUT_SRC_DIR)/out/target/product/trusty/ramdisk.img
+ANDROID_RAMDISK ?= $(ANDROID_OUT_SRC_DIR)/$(ANDROID_OUT_PRODUCT_DIR)/ramdisk.img
 include project/linux-inc.mk
 endif # PACKAGE_TRUSTY_IMAGES_ONLY
 
@@ -402,7 +405,7 @@ ANDROID_OUT_BUILD_DIR := $(BUILDDIR)/aosp/android
 
 endif
 
-ANDROID_OUT_IMAGE_DIR := $(ANDROID_OUT_BUILD_DIR)/out/target/product/trusty
+ANDROID_OUT_IMAGE_DIR := $(ANDROID_OUT_BUILD_DIR)/$(ANDROID_OUT_PRODUCT_DIR)
 ANDROID_OUT_ADB_PATH := $(ANDROID_OUT_BUILD_DIR)/out/host/linux-x86/bin/adb
 
 # Copy the files listed in ANDROID_OUT_FILES from ANDROID_OUT_SRC_DIR into
@@ -438,6 +441,7 @@ $(QEMU_CONFIG): ATF_OUT_DIR := $(subst $(BUILDDIR)/,,$(ATF_OUT_DIR))
 $(QEMU_CONFIG): LINUX_BUILD_DIR := $(subst $(BUILDDIR)/,,$(LINUX_BUILD_DIR))
 $(QEMU_CONFIG): LINUX_ARCH := $(LINUX_ARCH)
 $(QEMU_CONFIG): ANDROID_OUT_IMAGE_DIR := $(subst $(BUILDDIR)/,,$(ANDROID_OUT_IMAGE_DIR))
+$(QEMU_CONFIG): ANDROID_PRODUCT := $(ANDROID_PRODUCT)
 $(QEMU_CONFIG): ANDROID_OUT_ADB_PATH := $(subst $(BUILDDIR)/,,$(ANDROID_OUT_ADB_PATH))
 $(QEMU_CONFIG): RPMB_DEV := $(subst $(BUILDDIR)/,,$(RPMB_DEV))
 $(QEMU_CONFIG): MEMSHARE_VM_TOKEN := $(subst $(BUILDDIR)/,,$(MEMSHARE_VM_TOKEN))
@@ -450,6 +454,7 @@ $(QEMU_CONFIG): $(ATF_OUT_COPIED_FILES) $(ATF_SYMLINKS) $(ATF_GENERATED_FILES)
 	@echo '  "qemu": "$(QEMU_BIN)", ' >> $@
 	@echo '  "extra_qemu_flags": $(EXTRA_QEMU_FLAGS), ' >> $@
 	@echo '  "android_image_dir": "$(ANDROID_OUT_IMAGE_DIR)", ' >> $@
+	@echo '  "android_product": "$(ANDROID_PRODUCT)", ' >> $@
 	@echo '  "adb": "$(ANDROID_OUT_ADB_PATH)", ' >> $@
 	@echo '  "rpmbd": "$(RPMB_DEV)", ' >> $@
 	@echo '  "arch": "$(ARCH)",' >> $@
@@ -532,8 +537,10 @@ ANDROID_OUT_FILES :=
 ANDROID_OUT_BUILD_DIR :=
 ANDROID_OUT_BUILD_DIR_CONFIG :=
 ANDROID_OUT_BUILD_DIR_DEFINES :=
+ANDROID_OUT_PRODUCT_DIR :=
 ANDROID_OUT_SRC_DIR :=
 ANDROID_OUT_SRC_FILES :=
+ANDROID_PRODUCT :=
 ANDROID_RAMDISK :=
 ATF_BIN :=
 ATF_BUILD_BASE :=
