@@ -95,7 +95,7 @@ class QemuArm64Options(object):
 
     LINUX_ARGS = (
         "earlyprintk console=ttyAMA0,38400 keep_bootcon "
-        "root=/dev/ram0 init=/init androidboot.hardware=qemu_trusty "
+        "root=/dev/ram0 init=/init "
         "androidboot.hypervisor.version=1.0.0 "
         "androidboot.hypervisor.vm.supported=1 "
         "androidboot.hypervisor.protected_vm.supported=1 "
